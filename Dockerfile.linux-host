@@ -1,0 +1,10 @@
+# The control: the same build (scala-cli + zig cc, same flags), but on a LINUX host.
+FROM debian:trixie
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates gzip xz-utils >/dev/null \
+ && curl -fsSL https://github.com/VirtusLab/scala-cli/releases/download/v1.19.0/scala-cli-aarch64-pc-linux.gz \
+      | gzip -d > /usr/local/bin/scala-cli && chmod +x /usr/local/bin/scala-cli \
+ && curl -fsSL -o /tmp/zig.tar.xz https://ziglang.org/download/0.16.0/zig-aarch64-linux-0.16.0.tar.xz \
+ && echo "ea4b09bfb22ec6f6c6ceac57ab63efb6b46e17ab08d21f69f3a48b38e1534f17  /tmp/zig.tar.xz" | sha256sum -c - \
+ && mkdir -p /opt/zig && tar -xJf /tmp/zig.tar.xz -C /opt/zig --strip-components=1 && rm /tmp/zig.tar.xz
+ENV ZIG=/opt/zig/zig
+WORKDIR /src
